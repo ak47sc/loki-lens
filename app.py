@@ -188,7 +188,7 @@ else:
 
     # --- Bottom Section: Chat Area ---
     st.divider()
-    st.subheader("💬 Discuss this issue with SRE AI")
+    st.subheader("💬 Discuss this issue with LokiLens AI")
     st.caption("Ask questions about the RCA, logs, or ask the AI to query Loki and search the codebase.")
     
     chat_box = st.container()
