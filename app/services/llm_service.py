@@ -117,12 +117,27 @@ Respond with the JSON RCA report only."""
 
             result = json.loads(cleaned)
             
-            # Validate required keys exist
+            def ensure_string(val, default):
+                if not val:
+                    return default
+                if isinstance(val, str):
+                    return val
+                if isinstance(val, list):
+                    formatted = []
+                    for item in val:
+                        if isinstance(item, dict):
+                            formatted.append(" ".join(str(v) for v in item.values()))
+                        else:
+                            formatted.append(str(item))
+                    return "\n- " + "\n- ".join(formatted)
+                return str(val)
+            
+            # Validate required keys exist and ensure string types for Pydantic
             return {
-                "title": result.get("title", f"{cluster.service}: {cluster.class_name} error"),
-                "rca_analysis": result.get("rca_analysis", "Unable to generate RCA"),
-                "suggested_fix": result.get("suggested_fix", "Manual investigation required"),
-                "error_type": result.get("error_type", "unknown"),
+                "title": ensure_string(result.get("title"), f"{cluster.service}: {cluster.class_name} error")[:100],
+                "rca_analysis": ensure_string(result.get("rca_analysis"), "Unable to generate RCA"),
+                "suggested_fix": ensure_string(result.get("suggested_fix"), "Manual investigation required"),
+                "error_type": ensure_string(result.get("error_type"), "unknown"),
             }
 
         except json.JSONDecodeError:
